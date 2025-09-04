@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cat Puzzle Unlock</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #fdf6e3;
+      margin: 0;
+      padding: 0;
+    }
+    h1 {
+      margin: 20px 0;
+      color: #444;
+    }
+    #puzzle {
+      display: grid;
+      grid-template-columns: repeat(3, 120px);
+      grid-template-rows: repeat(3, 120px);
+      gap: 5px;
+      justify-content: center;
+      margin: 20px auto;
+      background: #333;
+      padding: 5px;
+    }
+    .tile {
+      width: 120px;
+      height: 120px;
+      background-size: 360px 360px;
+      border: 2px solid #fff;
+      cursor: grab;
+    }
+    #content {
+      display: none;
+      margin-top: 30px;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      width: 60%;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <h1>🐾 Solve the Cat Puzzle to Unlock the Secret Page 🐾</h1>
+  
+  <div id="puzzle"></div>
+  
+  <div id="content">
+    <h2>🎉 You Did It! 🎉</h2>
+    <p>Welcome to the secret cat zone. 🐱</p>
+    <p>Here is your hidden content unlocked after solving the puzzle.</p>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg" 
+         alt="Cat" style="border-radius:10px; margin-top:10px; max-width:90%;">
+  </div>
+
+  <script>
+    // A real cat image that works everywhere
+    const imageURL = "https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg"; 
+    const puzzle = document.getElementById("puzzle");
+    const size = 3; 
+    let tiles = [];
+
+    // Create puzzle tiles with correct positions
+    for (let row = 0; row < size; row++) {
+      for (let col = 0; col < size; col++) {
+        const tile = document.createElement("div");
+        tile.classList.add("tile");
+        tile.style.backgroundImage = `url(${imageURL})`;
+        tile.style.backgroundPosition = `-${col * 120}px -${row * 120}px`;
+        tile.setAttribute("data-pos", row * size + col);
+        tile.draggable = true;
+        tiles.push(tile);
+      }
+    }
+
+    // Shuffle tiles
+    tiles.sort(() => Math.random() - 0.5);
+    tiles.forEach(tile => puzzle.appendChild(tile));
+
+    let dragged = null;
+
+    // Drag and drop logic
+    puzzle.addEventListener("dragstart", e => {
+      dragged = e.target;
+    });
+    puzzle.addEventListener("dragover", e => e.preventDefault());
+    puzzle.addEventListener("drop", e => {
+      e.preventDefault();
+      if (e.target.classList.contains("tile") && e.target !== dragged) {
+        const draggedPos = Array.from(puzzle.children).indexOf(dragged);
+        const targetPos = Array.from(puzzle.children).indexOf(e.target);
+        puzzle.insertBefore(dragged, puzzle.children[targetPos]);
+        puzzle.insertBefore(e.target, puzzle.children[draggedPos]);
+        checkSolved();
+      }
+    });
+
+    // Check if puzzle is solved
+    function checkSolved() {
+      const currentOrder = Array.from(puzzle.children).map(tile => tile.getAttribute("data-pos"));
+      const correctOrder = [...Array(size * size).keys()].map(String);
+      if (JSON.stringify(currentOrder) === JSON.stringify(correctOrder)) {
+        document.getElementById("content").style.display = "block";
+        puzzle.style.pointerEvents = "none";
+        alert("🐱 Puzzle Solved! The cat is happy 🎉");
+      }
+    }
+  </script>
+</body>
+</html>
+
+
+
